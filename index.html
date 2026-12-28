@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="cursor-grid" id="cursor-grid" aria-hidden="true">
+      <canvas class="cursor-grid__canvas" id="cursor-grid-canvas"></canvas>
+    </div>
+
+    <main class="app">
+      <header class="header">
+        <p class="eyebrow">local · private</p>
+        <h1>Slate</h1>
+        <p class="lede">
+          Your Tasks ◦ Your Machine ◦ Persisted Locally ◦ Nothing Else
+        </p>
+      </header>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="task-input">New task</label>
+        <input
+          id="task-input"
+          class="composer-input"
+          type="text"
+          name="text"
+          placeholder="What needs doing?"
+          maxlength="240"
+          autofocus
+        />
+        <button class="composer-submit" type="submit">
+          Add
+          <kbd aria-hidden="true">↵</kbd>
+        </button>
+      </form>
+
+      <section class="panel" aria-label="Tasks">
+        <div class="toolbar">
+          <p class="count" id="count" aria-live="polite">0 left</p>
+          <div class="filters" role="tablist" aria-label="Filter tasks">
+            <button
+              class="filter is-active"
+              type="button"
+              role="tab"
+              data-filter="all"
+              aria-selected="true"
+            >
+              All
+            </button>
+            <button
+              class="filter"
+              type="button"
+              role="tab"
+              data-filter="active"
+              aria-selected="false"
+            >
+              Active
+            </button>
+            <button
+              class="filter"
+              type="button"
+              role="tab"
+              data-filter="completed"
+              aria-selected="false"
+            >
+              Completed
+            </button>
+          </div>
+          <button class="clear" id="clear-completed" type="button" hidden>
+            Clear completed
+          </button>
+        </div>
+
+        <ul class="list" id="list"></ul>
+        <p class="empty" id="empty" hidden></p>
+      </section>
+
+      <footer class="footer">
+        <button class="danger-reset" id="delete-all" type="button" hidden>
+          Delete all data
+        </button>
+      </footer>
+    </main>
+
+    <script src="cursor-grid.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
