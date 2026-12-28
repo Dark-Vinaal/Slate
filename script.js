@@ -9,6 +9,15 @@ const clearBtn = document.querySelector("#clear-completed");
 const filterButtons = document.querySelectorAll(".filter");
 const deleteAllBtn = document.querySelector("#delete-all");
 
+const animatedList = window.initAnimatedList?.(list, {
+  animation: "pop",
+  stagger: 0.045,
+  fadeSize: 44,
+  showGradients: true,
+  selectOnHover: true,
+  enableArrowNavigation: true,
+});
+
 let tasks = loadTasks();
 let filter = "all";
 
@@ -131,6 +140,7 @@ function render() {
   if (visible.length === 0) {
     empty.hidden = false;
     empty.textContent = emptyMessage();
+    animatedList?.refresh();
     return;
   }
 
@@ -141,6 +151,8 @@ function render() {
     fragment.append(createRow(task));
   }
   list.append(fragment);
+
+  animatedList?.refresh();
 }
 
 function createRow(task) {
