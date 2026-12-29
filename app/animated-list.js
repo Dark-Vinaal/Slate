@@ -2,9 +2,9 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
   if (!viewport) return null;
 
   const config = {
-    animation: "pop", 
+    animation: "pop", // 'pop' | 'slide' | 'fade' | 'none'
     stagger: 0.045,
-    fadeSize: 44,
+    fadeSize: 56,
     showGradients: true,
     selectOnHover: true,
     enableArrowNavigation: true,
@@ -14,14 +14,17 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
 
   const HIDDEN = {
     pop: {
-      above: "translate3d(0, -10px, 0) scale(0.92)",
-      below: "translate3d(0, 10px, 0) scale(0.92)",
+      above: "translate3d(0, -12px, 0) scale(0.8)",
+      below: "translate3d(0, 12px, 0) scale(0.8)",
     },
     slide: {
-      above: "translate3d(0, -22px, 0) scale(0.98)",
-      below: "translate3d(0, 22px, 0) scale(0.98)",
+      above: "translate3d(0, -28px, 0) scale(0.98)",
+      below: "translate3d(0, 28px, 0) scale(0.98)",
     },
-    fade: { above: "translate3d(0, -4px, 0)", below: "translate3d(0, 4px, 0)" },
+    fade: {
+      above: "translate3d(0, -4px, 0)",
+      below: "translate3d(0, 4px, 0)",
+    },
   };
 
   const SPRING =
@@ -45,14 +48,18 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mode =
-    config.animation === "none" ? "none" : reduced ? "fade" : config.animation;
+    config.animation === "none" || !HIDDEN[config.animation]
+      ? "none"
+      : reduced
+        ? "fade"
+        : config.animation;
   const springEase = CSS.supports?.(
     "transition-timing-function",
     "linear(0, 1)",
   )
     ? SPRING
     : "cubic-bezier(0.34, 1.4, 0.64, 1)";
-  const transition = `transform 580ms ${springEase}, opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease`;
+  const transition = `transform 620ms ${springEase}, opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease`;
 
   viewport.classList.add("al-viewport");
   if (config.showGradients) {
@@ -60,7 +67,6 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
     viewport.style.webkitMaskImage = FADE_MASK;
   }
 
-  // Sliding spring indicator ring
   let indicator = viewport.querySelector(".al-indicator");
   if (!indicator) {
     indicator = document.createElement("span");
@@ -72,11 +78,65 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
   const ring = indicator.querySelector(".al-ring");
 
   let items = [];
+  let boxes = [];
   let selected = -1;
   let raf = 0;
   let last = 0;
   let engaged = false;
   const motion = { y: 0, h: 0, vy: 0, vh: 0, ty: 0, th: 0, ready: false };
+
+  const applyPose = (el, state) => {
+    el.dataset.state = state;
+    const pose = mode !== "none" && state !== "in" ? HIDDEN[mode][state] : "";
+    el.style.transform = pose;
+    el.style.opacity = pose ? "0" : "1";
+  };
+
+  const syncRing = () => {
+    const el = items[selected];
+    if (!el) return;
+    const state = el.dataset.state || "in";
+    if (state === ring.dataset.state) return;
+    ring.style.transition = transition;
+    ring.style.transitionDelay = el.style.transitionDelay;
+    applyPose(ring, state);
+  };
+
+  const measure = () => {
+    boxes = items.map((el) => [el.offsetTop, el.offsetHeight]);
+  };
+
+  const reveal = (staggerEntrance = false) => {
+    if (!items.length) return;
+    const top = viewport.scrollTop;
+    const view = viewport.clientHeight;
+    let order = 0;
+
+    items.forEach((el, i) => {
+      const box = boxes[i];
+      if (!box) return;
+      const start = box[0] - top;
+      const overlap = Math.min(view, start + box[1]) - Math.max(0, start);
+      const hidden = mode !== "none" && overlap < Math.min(box[1], view) * 0.5;
+      const state = hidden
+        ? start + box[1] / 2 < view / 2
+          ? "above"
+          : "below"
+        : "in";
+
+      if (state === el.dataset.state) return;
+
+      const delay =
+        staggerEntrance && !hidden
+          ? (order++ * Math.max(0, config.stagger)).toFixed(3)
+          : 0;
+      el.style.transition = transition;
+      el.style.transitionDelay = delay ? `${delay}s, ${delay}s, 0s` : "";
+      applyPose(el, state);
+    });
+
+    syncRing();
+  };
 
   const write = () => {
     indicator.style.transform = `translate3d(0, ${motion.y.toFixed(2)}px, 0)`;
@@ -147,6 +207,7 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
     });
     selected = index;
     place(false);
+    syncRing();
     if (scrollIntoView && items[selected]) {
       items[selected].scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
@@ -171,25 +232,30 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
 
     items.forEach((el, i) => {
       el.dataset.index = i;
-      if (mode !== "none" && !el.dataset.alReady) {
-        el.dataset.alReady = "1";
+      if (mode !== "none" && !el.dataset.state) {
         el.style.transition = "none";
-        el.style.transform = HIDDEN[mode].below;
-        el.style.opacity = "0";
-        void el.offsetHeight;
-        const delay = (i * config.stagger).toFixed(3);
-        el.style.transition = transition;
-        el.style.transitionDelay = `${delay}s, ${delay}s, 0s`;
-        el.style.transform = "";
-        el.style.opacity = "";
+        applyPose(el, "below");
       }
     });
 
+    void viewport.offsetHeight; // commit initial pose before revealing
+    measure();
+    reveal(true);
+    updateFades();
+
     if (selected >= items.length) selected = items.length - 1;
     place(true);
-    updateFades();
     ring.style.opacity = items.length ? "1" : "0";
   };
+
+  viewport.addEventListener(
+    "scroll",
+    () => {
+      updateFades();
+      reveal(false);
+    },
+    { passive: true },
+  );
 
   viewport.addEventListener("pointerenter", () => (engaged = true));
   viewport.addEventListener("pointerleave", () => {
@@ -205,8 +271,6 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
       if (idx !== -1 && idx !== selected) select(idx);
     });
   }
-
-  viewport.addEventListener("scroll", updateFades, { passive: true });
 
   if (config.enableArrowNavigation) {
     window.addEventListener("keydown", (e) => {
@@ -225,6 +289,15 @@ window.initAnimatedList = function initAnimatedList(viewport, options = {}) {
         : Math.min(items.length - 1, Math.max(0, next));
       select(next, true);
     });
+  }
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+      measure();
+      updateFades();
+      reveal(false);
+      place(true);
+    }).observe(viewport);
   }
 
   refresh();

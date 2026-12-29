@@ -30,7 +30,8 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -89,12 +90,17 @@ button {
   position: relative;
   z-index: 1;
   width: min(580px, calc(100% - 32px));
+  height: 100dvh;
   margin: 0 auto;
-  padding: 76px 0 96px;
+  padding: 40px 0 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Header */
 .header {
+  flex: none;
   margin-bottom: 26px;
 }
 
@@ -146,6 +152,7 @@ h1 {
 
 /* Composer */
 .composer {
+  flex: none;
   display: flex;
   gap: 8px;
   margin-bottom: 14px;
@@ -237,6 +244,10 @@ kbd {
 
 /* Main Panel */
 .panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -249,6 +260,7 @@ kbd {
 
 /* Toolbar */
 .toolbar {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -344,43 +356,10 @@ kbd {
   text-align: left;
   cursor: pointer;
   transition: background 120ms ease;
-  animation: row-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* Sharp obsidian edge highlight on hover */
-.row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-.row:hover {
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.row:hover::before {
-  opacity: 1;
 }
 
 .list .row:last-child {
   border-bottom: 0;
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .text {
@@ -487,7 +466,8 @@ kbd {
   --al-fade-top: 0px;
   --al-fade-bottom: 0px;
   position: relative;
-  max-height: 440px;
+  flex: 1;
+  min-height: 0;
   padding: 6px;
   overflow-x: hidden;
   overflow-y: auto;
@@ -496,7 +476,7 @@ kbd {
   flex-direction: column;
   gap: 8px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 .al-viewport::-webkit-scrollbar {
@@ -504,21 +484,31 @@ kbd {
 }
 
 .al-viewport::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 3px;
 }
 
-/* Give each row the sleek elevated tile feel from AnimatedList */
 .al-viewport .row {
   position: relative;
   z-index: 1;
+  flex: none;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  transform-origin: center;
+  will-change: transform, opacity;
 }
 
 .al-viewport .row[data-selected] {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
 }
 
 .al-viewport .row[data-selected] .delete {
@@ -541,11 +531,11 @@ kbd {
 .al-ring {
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(125, 211, 252, 0.04);
   box-shadow:
-    inset 0 0 0 1px rgba(125, 211, 252, 0.32),
-    inset 2px 0 0 rgba(125, 211, 252, 0.85);
+    inset 0 0 0 1px rgba(125, 211, 252, 0.35),
+    inset 2px 0 0 rgba(125, 211, 252, 0.9);
 }
 
 /* Empty State */
@@ -561,9 +551,135 @@ kbd {
 
 /* Delete All Data Button */
 .footer {
+  flex: none;
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+.credit {
+  flex: none;
+  margin: 14px 0 0;
+  color: var(--text);
+  opacity: 0.28;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-align: right;
+  user-select: none;
+}
+
+/* Custom Obsidian Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  animation: modal-fade 140ms ease;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal {
+  width: min(380px, 100%);
+  padding: 20px;
+  background: #0d0d10;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 24px 60px -12px rgba(0, 0, 0, 0.9);
+  animation: modal-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.modal-desc {
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.modal-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+
+.modal-btn--ghost:hover {
+  color: var(--text);
+  background: var(--surface-elevated);
+}
+
+.modal-btn--danger {
+  background: var(--danger-bg);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: var(--danger);
+}
+
+.modal-btn--danger:hover {
+  background: rgba(248, 113, 113, 0.18);
+  border-color: var(--danger);
+}
+
+.modal-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .danger-reset {
@@ -596,11 +712,11 @@ kbd {
 @media (max-width: 640px) {
   .app {
     width: 100%;
-    padding: 36px 18px 64px;
+    padding: 24px 18px 20px;
   }
 
   .header {
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
 
   .eyebrow {
@@ -707,7 +823,7 @@ kbd {
 
   .footer {
     justify-content: center;
-    margin-top: 16px;
+    margin-top: 12px;
   }
 
   .danger-reset {
@@ -715,5 +831,11 @@ kbd {
     height: 34px;
     font-size: 11px;
     border-radius: 4px;
+  }
+
+  .credit {
+    margin: 10px 0 0;
+    font-size: 9.5px;
+    opacity: 0.24;
   }
 }

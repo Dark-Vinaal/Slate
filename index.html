@@ -7,10 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
@@ -37,7 +33,7 @@
           class="composer-input"
           type="text"
           name="text"
-          placeholder="What needs doing?"
+          placeholder="Write it down. Get it done!"
           maxlength="240"
           autofocus
         />
@@ -88,12 +84,47 @@
         <p class="empty" id="empty" hidden></p>
       </section>
 
-      <footer class="footer">
-        <button class="danger-reset" id="delete-all" type="button" hidden>
+      <div class="footer">
+        <button id="delete-all" class="danger-reset" type="button" hidden>
           Delete all data
         </button>
-      </footer>
+      </div>
+
+      <p class="credit">© 2026 Vinaal R</p>
     </main>
+
+    <!-- Custom Obsidian Confirm Modal -->
+    <div id="confirm-modal" class="modal-backdrop" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        aria-describedby="modal-desc"
+      >
+        <p id="modal-title" class="modal-title">Clear Slate data?</p>
+        <p id="modal-desc" class="modal-desc">
+          This will permanently delete all tasks and clear Slate's local storage
+          and cache. Other websites are not affected.
+        </p>
+        <div class="modal-actions">
+          <button
+            id="modal-cancel"
+            class="modal-btn modal-btn--ghost"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            id="modal-confirm"
+            class="modal-btn modal-btn--danger"
+            type="button"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
 
     <script src="app/cursor-grid.js"></script>
     <script src="app/animated-list.js"></script>

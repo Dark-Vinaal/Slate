@@ -8,6 +8,9 @@ const countEl = document.querySelector("#count");
 const clearBtn = document.querySelector("#clear-completed");
 const filterButtons = document.querySelectorAll(".filter");
 const deleteAllBtn = document.querySelector("#delete-all");
+const confirmModal = document.querySelector("#confirm-modal");
+const modalCancel = document.querySelector("#modal-cancel");
+const modalConfirm = document.querySelector("#modal-confirm");
 
 const animatedList = window.initAnimatedList?.(list, {
   animation: "pop",
@@ -65,12 +68,26 @@ clearBtn.addEventListener("click", () => {
   render();
 });
 
-deleteAllBtn.addEventListener("click", async () => {
-  const ok = window.confirm(
-    "Delete all tasks and clear this site's local data & cache?",
-  );
-  if (!ok) return;
+function closeConfirmModal() {
+  confirmModal.hidden = true;
+}
 
+deleteAllBtn.addEventListener("click", () => {
+  confirmModal.hidden = false;
+  modalCancel.focus();
+});
+
+modalCancel.addEventListener("click", closeConfirmModal);
+
+confirmModal.addEventListener("click", (event) => {
+  if (event.target === confirmModal) closeConfirmModal();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !confirmModal.hidden) closeConfirmModal();
+});
+
+modalConfirm.addEventListener("click", async () => {
   tasks = [];
   localStorage.removeItem(STORAGE_KEY);
   localStorage.clear();
@@ -83,6 +100,7 @@ deleteAllBtn.addEventListener("click", async () => {
     } catch {}
   }
 
+  closeConfirmModal();
   render();
 });
 
