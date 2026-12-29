@@ -11,6 +11,13 @@ const deleteAllBtn = document.querySelector("#delete-all");
 const confirmModal = document.querySelector("#confirm-modal");
 const modalCancel = document.querySelector("#modal-cancel");
 const modalConfirm = document.querySelector("#modal-confirm");
+const submitBtn = composer.querySelector(".composer-submit");
+
+const composerSend = window.initFoldSend?.(submitBtn, {
+  label: "Add",
+  pendingLabel: "Adding",
+  successLabel: "Added",
+});
 
 const animatedList = window.initAnimatedList?.(list, {
   animation: "pop",
@@ -19,31 +26,66 @@ const animatedList = window.initAnimatedList?.(list, {
   showGradients: true,
   selectOnHover: true,
   enableArrowNavigation: true,
+  onShred(id) {
+    deleteTask(id);
+  },
+  onReorder(ids) {
+    const byId = new Map(tasks.map((t) => [t.id, t]));
+    const reordered = ids.map((id) => byId.get(id)).filter(Boolean);
+    const rest = tasks.filter((t) => !ids.includes(t.id));
+    tasks = [...reordered, ...rest];
+    persist();
+    render();
+  },
+});
+
+const expandingWindow = window.initExpandingWindow?.({
+  onSave(id, note) {
+    const task = tasks.find((item) => item.id === id);
+    if (!task) return;
+    task.note = note;
+    persist();
+    render();
+  },
+  onDelete(id) {
+    deleteTask(id);
+  },
 });
 
 let tasks = loadTasks();
 let filter = "all";
 
+function handleAddSubmit() {
+  if (!input.value.trim()) {
+    input.value = "";
+    return;
+  }
+  addTask(input.value);
+  composerSend?.trigger();
+}
+
 composer.addEventListener("submit", (event) => {
   event.preventDefault();
-  addTask(input.value);
+  handleAddSubmit();
 });
 
 input.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
-    addTask(input.value);
+    handleAddSubmit();
   }
 });
 
 list.addEventListener("click", (event) => {
-  const deleteBtn = event.target.closest("[data-action='delete']");
+  const expandBtn = event.target.closest("[data-action='expand']");
+  const dragBtn = event.target.closest("[data-action='drag']");
   const row = event.target.closest("[data-id]");
-  if (!row) return;
+  if (!row || dragBtn) return;
 
-  if (deleteBtn) {
+  if (expandBtn) {
     event.stopPropagation();
-    deleteTask(row.dataset.id);
+    const task = tasks.find((item) => item.id === row.dataset.id);
+    expandingWindow?.open(task);
     return;
   }
 
@@ -196,16 +238,34 @@ function createRow(task) {
   meta.className = "meta";
   meta.textContent = formatTime(task.createdAt);
 
+  if (task.note) {
+    const dot = document.createElement("span");
+    dot.className = "row-note-dot";
+    dot.textContent = "· note";
+    meta.append(dot);
+  }
+
   body.append(text, meta);
 
-  const remove = document.createElement("button");
-  remove.className = "delete";
-  remove.type = "button";
-  remove.dataset.action = "delete";
-  remove.setAttribute("aria-label", `Delete “${task.text}”`);
-  remove.textContent = "×";
+  const actions = document.createElement("span");
+  actions.className = "row-actions";
 
-  row.append(check, body, remove);
+  const expand = document.createElement("button");
+  expand.className = "expand";
+  expand.type = "button";
+  expand.dataset.action = "expand";
+  expand.setAttribute("aria-label", `Open notes for “${task.text}”`);
+  expand.textContent = "⤢";
+
+  const handle = document.createElement("button");
+  handle.className = "drag-handle";
+  handle.type = "button";
+  handle.dataset.action = "drag";
+  handle.setAttribute("aria-label", `Drag “${task.text}” to reorder or shred`);
+  handle.textContent = "⠿";
+
+  actions.append(expand, handle);
+  row.append(check, body, actions);
   return row;
 }
 

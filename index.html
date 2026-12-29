@@ -20,7 +20,9 @@
     <main class="app">
       <header class="header">
         <p class="eyebrow">local · private</p>
-        <h1>Slate</h1>
+        <h1 class="neon-title" id="slate-title" title="Click to toggle neon">
+          Slate
+        </h1>
         <p class="lede">
           Your Tasks ◦ Your Machine ◦ Persisted Locally ◦ Nothing Else
         </p>
@@ -93,7 +95,6 @@
       <p class="credit">© 2026 Vinaal R</p>
     </main>
 
-    <!-- Custom Obsidian Confirm Modal -->
     <div id="confirm-modal" class="modal-backdrop" hidden>
       <div
         class="modal"
@@ -126,8 +127,55 @@
       </div>
     </div>
 
+    <div id="note-modal" class="modal-backdrop" hidden>
+      <div
+        class="gc"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gc-title"
+      >
+        <div class="gc__header">
+          <span class="gc__glyph" aria-hidden="true">↳</span>
+          <span class="gc__heading" id="gc-title"></span>
+          <button
+            id="gc-delete"
+            class="gc__delete"
+            type="button"
+            aria-label="Delete task"
+          >
+            Delete
+          </button>
+        </div>
+
+        <div class="gc__editor">
+          <div class="gc__field">
+            <div class="gc__mirror" id="gc-mirror" aria-hidden="true">
+              <span id="gc-mirror-text"></span
+              ><span class="gc__caret" id="gc-caret"></span>
+            </div>
+            <textarea
+              id="gc-input"
+              class="gc__input"
+              rows="5"
+              placeholder="Queue your next move..."
+              aria-label="Task note"
+            ></textarea>
+          </div>
+
+          <div class="gc__toolbar">
+            <span class="gc__hint">Ctrl+Enter to save · Esc to close</span>
+            <button id="gc-save" class="gc__submit" type="button">
+              Add <span aria-hidden="true">↵</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="app/cursor-grid.js"></script>
     <script src="app/animated-list.js"></script>
+    <script src="app/app.js"></script>
+    <script src="app/expanding-window.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
